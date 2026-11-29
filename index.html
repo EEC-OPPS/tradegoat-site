@@ -114,9 +114,20 @@
     footer a { color: var(--muted); text-decoration:none; font-size: 14.5px; }
     footer p { color: var(--muted); font-size: 13.5px; margin-top: 10px; }
 
+    .price-line { color: #fff; font-weight: 800; font-size: 16px; margin-top: 12px; text-align:center; }
+    .hero .vcard { margin-top: 22px; }
+    .hero .vbox { margin-top: 22px; }
+
     @media (min-width: 760px) {
       .grid { grid-template-columns: repeat(4, 1fr); }
       .shots figure { flex-basis: 46%; }
+    }
+    /* Computers: use the width (Oli 11/28: the page was a narrow strip with big blank sides). */
+    @media (min-width: 1000px) {
+      .wrap { max-width: 1140px; }
+      .hero { display:grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; padding-top: 44px; padding-bottom: 44px; }
+      .hero .vcard, .hero .vbox { margin-top: 0; }
+      .shots figure { flex-basis: 31%; max-width: 360px; }
     }
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -140,35 +151,25 @@
 
   <main>
     <div class="wrap hero">
-      <span class="pill">Software for service contractors</span>
-      <h1>The alternative to the big, pricey contractor software.</h1>
-      <p class="alt">Think Jobber or Housecall Pro only better.</p>
-      <p class="by">Built and used by contractors for contractors.</p>
-      <p class="lede">Proposals, scheduling, your field crew, invoicing and job costing. One app, one monthly price for the whole company.</p>
-      <a href="https://app.thetradegoat.com/sign-up" class="btn btn-top">Start 14 days free, no credit card</a>
-      <p class="note">Sign up with Google or your email. Any trade, any size.</p>
-      <button type="button" class="watch" id="watchLink"><i>&#9654;</i>Watch the 1-minute video</button>
-    </div>
-
-    <section class="band" id="video">
-      <div class="wrap">
-        <h2>See it in <span>one minute.</span></h2>
+      <div class="hero-text">
+        <span class="pill">Software for service contractors</span>
+        <h1>Proposals, scheduling, your crew and invoicing in one app.</h1>
+        <p class="alt">Think Jobber or Housecall Pro only better.</p>
+        <p class="by">Built and used by contractors for contractors.</p>
+        <p class="lede">Job costing, maintenance contracts and QuickBooks too. Any trade, any size.</p>
+        <a href="https://app.thetradegoat.com/sign-up" class="btn btn-top">Start 14 days free, no credit card</a>
+        <p class="price-line">One price for the whole company, from $149/mo.</p>
+        <p class="note" style="text-align:center">Sign up with Google or your email.</p>
+      </div>
+      <div class="hero-video" id="video">
         <button type="button" class="vcard" id="vcard" aria-label="Play the 1-minute TradeGOAT video">
-          <span class="tag">Any size. 14 days free.</span>
+          <span class="tag">See it in one minute</span>
           <span class="play"></span>
           <span class="big">One app <em>any trade</em></span>
           <span class="len">1:00</span>
         </button>
       </div>
-    </section>
-
-    <section class="band" id="story">
-      <div class="wrap">
-        <h2>Why TradeGOAT <span>exists.</span></h2>
-        <p style="max-width:680px;margin:0 auto 14px;font-size:18px;line-height:1.6">We run an elevator company. Nothing on the market could show us every visit, repair, inspection and parts order on every unit we service in one report, and what we needed didn't exist at any cost. We had no choice, so we built it.</p>
-        <p style="margin:0"><a href="blog/is-paying-for-software-worth-it-or-build-your-own.html" style="color:var(--gold,#D97706);font-weight:800;text-decoration:none">Read the TradeGOAT story &rarr;</a></p>
-      </div>
-    </section>
+    </div>
 
     <section class="band">
       <div class="wrap">
@@ -188,6 +189,14 @@
           <figure><div class="frame"><img src="shots/start-draws.jpg" width="812" height="1258" alt="Payment draws on a signed job: 50% deposit paid, two 25% draws not billed yet" loading="lazy"></div><figcaption>Deposits and draws</figcaption></figure>
           <figure><div class="frame"><img src="shots/missed-visit-watch.png" width="1440" height="1155" alt="The maintenance watch flagging a missed contract visit" loading="lazy"></div><figcaption>Missed visits flagged</figcaption></figure>
         </div>
+      </div>
+    </section>
+
+    <section class="band" id="story">
+      <div class="wrap">
+        <h2>Why TradeGOAT <span>exists.</span></h2>
+        <p style="max-width:680px;margin:14px 0;font-size:18px;line-height:1.6">We run an elevator company. Nothing on the market could show us every visit, repair, inspection and parts order on every unit we service in one report, and what we needed didn't exist at any cost. We had no choice, so we built it.</p>
+        <p style="margin:0"><a href="blog/is-paying-for-software-worth-it-or-build-your-own.html" style="color:var(--gold,#D97706);font-weight:800;text-decoration:none">Read the TradeGOAT story &rarr;</a></p>
       </div>
     </section>
 
@@ -253,7 +262,7 @@
 /* The 1-minute video: the cover card swaps for the real player on tap. Phones get the
    tall cut (captions readable), wider screens the wide cut. Both v6 cuts, 58 s. */
 (function(){
-  var card=document.getElementById('vcard'),link=document.getElementById('watchLink');
+  var card=document.getElementById('vcard'),link=null;
   function play(){
     if(!card||!card.parentNode)return;
     var tall=window.matchMedia('(max-width: 759px)').matches;
@@ -296,7 +305,8 @@
   }catch(e){}}
   var P=location.pathname.replace(/^\/+/,'').replace(/\.html?$/,'').replace(/\/$/,'/index')||'index';
   window.tgEvt=function(n){send('evt:'+n,null);};
-  send((location.pathname==='/'?'/index':location.pathname)+(location.search.indexOf('ref=')>-1?'?ref':''),document.referrer||null);
+  var srcTag='';try{var st=new URLSearchParams(location.search).get('src');if(st&&/^[a-z0-9-]{2,40}$/i.test(st))srcTag='?src='+st.toLowerCase();}catch(x){}
+  send((location.pathname==='/'?'/index':location.pathname)+(srcTag||(location.search.indexOf('ref=')>-1?'?ref':'')),document.referrer||null);
   /* Call-to-action clicks: evt:cta:<page>:<kind>-<zone> */
   function kind(el){
     var u=(el.getAttribute('href')||'').toLowerCase(),t=(el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -336,7 +346,9 @@
   var v='';try{if(localStorage.getItem('tg_me')==='1')v='founder';else{v=localStorage.getItem('tg_vid');
     if(!v){v='v'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);localStorage.setItem('tg_vid',v);}}}catch(e){}
   var a=document.querySelectorAll('a[href*="app.thetradegoat.com/sign-up"]');
-  var q=new URLSearchParams(location.search),keep=[];q.forEach(function(val,k){if(k==='gclid'||k==='gbraid'||k==='wbraid'||k==='fbclid'||k.indexOf('utm_')===0)keep.push([k,val]);});
+  var q=new URLSearchParams(location.search),keep=[];
+  /* A tagged post link (?src=fb-robin, li-travis...) wins over the page name, so the new company shows which post it came from. */
+  var inc=q.get('src');if(inc&&/^[a-z0-9-]{2,40}$/i.test(inc))s=inc.toLowerCase();q.forEach(function(val,k){if(k==='gclid'||k==='gbraid'||k==='wbraid'||k==='fbclid'||k.indexOf('utm_')===0)keep.push([k,val]);});
   var d=document.querySelectorAll('a[href^="demo.html"]');for(var n=0;n<d.length;n++){var du=new URL(d[n].href);du.searchParams.set('src',s);for(var m=0;m<keep.length;m++)du.searchParams.set(keep[m][0],keep[m][1]);d[n].href=du.toString();}
   for(var i=0;i<a.length;i++){var u=new URL(a[i].href);u.searchParams.set('src',s);if(v)u.searchParams.set('v',v);for(var j=0;j<keep.length;j++)u.searchParams.set(keep[j][0],keep[j][1]);a[i].href=u.toString();}
 }catch(e){}})();
